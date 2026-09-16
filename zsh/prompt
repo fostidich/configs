@@ -52,7 +52,7 @@ source ~/.zsh/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 ZSH_HIGHLIGHT_HIGHLIGHTERS=(main regexp)
 ZSH_HIGHLIGHT_REGEXP+=( '(?<=\s|^)\S+://\S+(?=\s|$)' fg=blue )
 ZSH_HIGHLIGHT_REGEXP+=( '(?<=\s|^)\$\S+(?=\s|$)' fg=yellow )
-ZSH_HIGHLIGHT_STYLES[unknown-token]='fg=red'
+ZSH_HIGHLIGHT_STYLES[unknown-token]='fg=white'
 ZSH_HIGHLIGHT_STYLES[command]='fg=green'
 ZSH_HIGHLIGHT_STYLES[alias]='fg=green'
 ZSH_HIGHLIGHT_STYLES[builtin]='fg=green'

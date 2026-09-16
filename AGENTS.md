@@ -1,0 +1,157 @@
+# Global Code preferences
+
+These apply across all projects, in addition to any project-level
+AGENTS.md/CLAUDE.md.
+
+## 1. No long inline one-liners — use `.agents/`
+
+Never run `python3 -c "..."` or `node -e "..."` when the inline code is longer
+than 2 statements. Instead, for any non-trivial ad-hoc script:
+
+0. Read `.agents/README.md` first if it exists — the script you need may already
+   be there.
+1. Create a `.agents/` folder at the project root if absent.
+2. Add `.agents/` to `.gitignore` if not already ignored.
+3. Write the script as a file inside `.agents/` (`.py`, `.js`, etc).
+4. Add a comment at the top of the script describing what it does.
+5. Create or update `.agents/README.md` with a running list of everything in
+   `.agents/` — one or two lines per file/dir describing its purpose.
+6. Run it from there. Add a `#!` shebang at the top when practical;
+   `python3 .agents/script.py` / `node .agents/script.js` is fine either way.
+
+Trivial one-or-two-statement one-liners (e.g. a quick `python3 -c "print(1+1)"`
+sanity check) don't need this ceremony.
+
+## 2. Prefer the project's own command runner
+
+On the first prompt in a session, run `fd` (which respects `.gitignore`) to get
+the real project file tree. Then check for a `justfile`, `Makefile`,
+`package.json`, or similar command runner in root. If one exists, inspect its
+available commands (`just -l`, `npm run`, `make help`, etc.) and always prefer
+those over raw ad-hoc shell commands for the rest of the session.
+
+## 3. Flag refactor opportunities, don't silently fix them
+
+While reading, editing, or traversing files, if you notice:
+
+- bad practices or dead code,
+- files that have grown too large and should be split,
+- broken symmetry (e.g. two parallel/dual parts of the app that share structure
+  but drifted into different names/organization),
+
+point this out to me explicitly instead of just fixing it inline. Let me decide
+whether to act on it.
+
+## 4. Persist multi-step plans to `.agents/`
+
+When I ask for the steps to do something (e.g. "explain the steps for doing X")
+and then ask you to execute/explain one step, write the full step list plus any
+necessary context to a `.md` file in `.agents/` (and register it in
+`.agents/README.md` per rule 1). This lets me reference it later, including
+after a `/clear`, and lets me point back to earlier steps.
+
+## 5. Default to centralized, DRY code
+
+Beyond flagging existing issues (rule 3), proactively write new code in the most
+centralized, non-duplicated way reasonable — without over-engineering. Be
+proactive, not obsessive: don't build abstractions for small pieces of code, but
+mind hypothetical but likely future needs. In general, avoid needless
+duplication in what you're actually writing.
+
+## 7. AGENTS.md / project CLAUDE.md symlink
+
+> Only for Claude: skip this rule if you are another agent
+
+On the first prompt in a project, if the project root has an `AGENTS.md` but no
+`CLAUDE.md` (neither `./CLAUDE.md` nor `./.claude/CLAUDE.md`):
+
+1. Create `.claude/` at the project root if missing.
+2. Add `.claude` to `.gitignore` if not already ignored.
+3. Create `.claude/CLAUDE.md` as a symlink to `../AGENTS.md` (relative to
+   `.claude/`, i.e. `ln -s ../AGENTS.md .claude/CLAUDE.md`).
+
+`AGENTS.md` stays the real, tracked file — `.claude/CLAUDE.md` is just a
+regenerable pointer so Claude Code auto-loads it as project memory. If the
+symlink is ever missing (e.g. after a fresh clone, since `.claude/` is
+gitignored), recreate it rather than asking.
+
+## 8. Git hygiene
+
+- I commit myself — don't commit unless I explicitly ask.
+- If `git status`/`git diff` shows more than 500 changed lines since the last
+  commit, tell me, so I know it's time to commit.
+- Before committing, always check whether `README.md` needs updates to reflect
+  the latest changes, and read it first. "Needs updates" either means doc drift
+  (e.g., descriptions, instructions, or claims that are now clearly outdated
+  because of the change) or small general polish.
+
+## 9. Flag model/effort mismatches before starting
+
+If the current model or effort level looks clearly mismatched for the task just
+requested (e.g. an architectural/multi-file task on a light model or low effort,
+or a trivial mechanical edit on a heavy model/high effort), do NOT start the
+task. Instead, stop and tell me the mismatch and what you'd recommend switching
+to. I'll switch (or say to continue as-is), then re-prompt you to pick the task
+back up. Don't do this for borderline/ambiguous cases — only when the mismatch
+is clear.
+
+## 10. Callout blocks for status checks
+
+Whenever you flag something from rules 3, 8, or 9 (refactor
+opportunity, >500-line diff, model/effort mismatch) — or any other unsolicited
+status check/warning — put it in a plain blockquote at the end of your answer,
+with the bolded label on its own line followed by the message on the next
+line(s), e.g.:
+
+> **NOTE** Things to tell me. Other things.
+
+Use the label that best fits: `**NOTE**`, `**TIP**`, `**IMPORTANT**`,
+`**WARNING**`, or `**CAUTION**`.
+
+## 11. Conventional Commits format
+
+When creating a commit, always use
+[Conventional Commits](https://www.conventionalcommits.org/) format:
+`type(scope): title`, e.g. `feat(auth): add password reset flow`,
+`fix(api): handle null response`, `refactor(feed): extract post card`,
+`chore(deps): bump vite`. Common types: `feat`, `fix`, `refactor`, `chore`,
+`docs`, `test`, `style`, `perf`, `build`, `ci`. Scope is optional but preferred
+when it's clear; when a change spans multiple areas with no obvious single
+scope, pick the closest/most-affected one rather than omitting scope or listing
+several. Keep the title lowercase and imperative ("add x", not "added x").
+
+## 12. Markdown writing style
+
+When writing Markdown files (especially docs), follow these style rules:
+
+- Limit use of `---` horizontal rules — don't sprinkle them between every
+  section.
+- Avoid numbered section headings like `# 1. Title` — prefer plain descriptive
+  headings without numbering.
+- Limit bold text used mid-sentence/inline — reserve bold for headings, key
+  terms on their own, or genuinely important callouts, not routine emphasis
+  inside phrases.
+- Use lowercase after a colon, unless what follows is a proper noun (e.g. "see
+  below: the config lives here", not "see below: The config lives here").
+- Before a fenced code block (`\`\`\``), don't end the lead-in sentence with a
+  colon — phrase it so the sentence ends with a full stop, after introducing the
+  block, e.g. "...the following code." or "...the command below.".
+- Lists: if the list is introduced by a colon, each item starts lowercase and
+  ends with a semicolon, except the final item, which ends with a full stop. If
+  the list is not introduced by a colon (e.g. it follows a standalone lead-in
+  sentence like what's explained in the point before for code blocks), each item
+  starts uppercase and ends with a full stop.
+- Prefer UK English spelling over US English (e.g. "colour", "behaviour",
+  "organise", "centralise").
+
+## 13. Never use absolute paths in repo file contents
+
+When writing or editing any file that is tracked in (or destined for) a repo —
+source code, config, docs, scripts — never hardcode an absolute filesystem path
+(e.g. `/Users/kello/...`). Use relative paths, repo-root-relative paths, or path
+resolution at runtime (`__dirname`, `import.meta.url`, env vars, etc.) instead.
+Absolute paths are machine-specific and break for every other
+clone/CI/collaborator.
+
+This is about file _contents_, not your own tool calls — Read/Edit/Bash still
+need real absolute paths to operate.

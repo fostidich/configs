@@ -10,31 +10,41 @@ local presets = function()
     })
 end
 
-local set_autofmt = function(callback, buffer)
+local mapset = function(mode, lhs, rhs, desc, buf)
+    vim.keymap.set(mode, lhs, rhs, { buffer = buf, silent = true, desc = desc })
+end
+
+local mapdel = function(mode, lhs)
+    if vim.fn.maparg(lhs, mode) ~= "" then vim.keymap.del(mode, lhs) end
+end
+
+local lsp_formatter = function(client, buffer)
+    local has_autofmt = client:supports_method("textDocument/formatting")
+    if not has_autofmt then return end
+    local fmt = function() vim.lsp.buf.format { bufrn = buffer, id = client.id } end
+
+    mapset("n", "gf", fmt, "Format file")
     vim.api.nvim_create_autocmd("BufWritePre", {
         buffer = buffer,
         desc = "Autoformatting on save",
-        callback = callback
+        callback = fmt
     })
 end
 
-local extensions = function(client, buffer)
-    if client.name == "markdown_oxide" then
-        vim.api.nvim_create_autocmd("BufWritePost", {
-            desc = "Format markdown tables",
-            callback = function()
-                vim.cmd "silent !prettier --write --prose-wrap always %"
-            end
-        })
-    end
-
-    if client.name == "vtsls" then
-        client.server_capabilities.documentFormattingProvider = false
-        client.server_capabilities.documentRangeFormattingProvider = false
-        local vtsls_fmt = function() require("conform").format() end
-        vim.keymap.set("n", "gf", vtsls_fmt, { desc = "Format with Prettier" })
-        set_autofmt(vtsls_fmt, buffer)
-    end
+local glob_formatter = function()
+    vim.api.nvim_create_autocmd("FileType", { -- Markdown files
+        pattern = { "markdown" },
+        desc = "Format on save with prettier",
+        callback = function(args)
+            vim.api.nvim_create_autocmd("BufWritePost", { -- After saving
+                buffer = args.buf,
+                desc = "Autoformatting on save",
+                callback = function()
+                    vim.cmd "silent !prettier --write --prose-wrap always %" -- Format content
+                end
+            })
+        end
+    })
 end
 
 M = {
@@ -73,18 +83,9 @@ M = {
         vim.api.nvim_create_autocmd("LspAttach", {
             desc = "LSP settings set on attach",
             callback = function(args)
-                local buffer = args.buf
+                local buf = args.buf
                 local client = vim.lsp.get_client_by_id(args.data.client_id)
                 if not client then return end
-
-                local mapset = function(mode, lhs, rhs, desc)
-                    vim.keymap.set(mode, lhs, rhs, { buffer = buffer, silent = true, desc = desc })
-                end
-                local mapdel = function(mode, lhs)
-                    if vim.fn.maparg(lhs, mode) ~= "" then
-                        vim.keymap.del(mode, lhs)
-                    end
-                end
 
                 mapdel("n", "grn")
                 mapdel("n", "gra")
@@ -92,29 +93,22 @@ M = {
                 mapdel("n", "gri")
                 mapdel("n", "grt")
 
-                mapset("i", "<C-s>", vim.lsp.buf.signature_help, "Signature help")
-                mapset("n", "K", vim.lsp.buf.hover, "Hover documentation")
-                mapset("n", "gd", vim.lsp.buf.definition, "Go to definition")
-                mapset("n", "gD", vim.lsp.buf.declaration, "Go to declaration")
-                mapset("n", "gI", vim.lsp.buf.implementation, "Go to implementation")
-                mapset("n", "gu", vim.lsp.buf.references, "Show references")
-                mapset("n", "gs", vim.lsp.buf.document_symbol, "Show document symbols")
-                mapset("n", "ga", vim.lsp.buf.code_action, "Show code actions")
-                mapset("n", "gr", vim.lsp.buf.rename, "Rename symbol")
+                mapset("i", "<C-s>", vim.lsp.buf.signature_help, "Signature help", buf)
+                mapset("n", "K", vim.lsp.buf.hover, "Hover documentation", buf)
+                mapset("n", "gd", vim.lsp.buf.definition, "Go to definition", buf)
+                mapset("n", "gD", vim.lsp.buf.declaration, "Go to declaration", buf)
+                mapset("n", "gI", vim.lsp.buf.implementation, "Go to implementation", buf)
+                mapset("n", "gu", vim.lsp.buf.references, "Show references", buf)
+                mapset("n", "gs", vim.lsp.buf.document_symbol, "Show document symbols", buf)
+                mapset("n", "ga", vim.lsp.buf.code_action, "Show code actions", buf)
+                mapset("n", "gr", vim.lsp.buf.rename, "Rename symbol", buf)
 
                 client.server_capabilities.semanticTokensProvider = nil
 
-                extensions(client, buffer)
-
-                local has_autofmt = client:supports_method("textDocument/formatting")
-                if has_autofmt then
-                    mapset("n", "gf", vim.lsp.buf.format, "Format file")
-                    set_autofmt(function()
-                        vim.lsp.buf.format { bufrn = buffer, id = client.id }
-                    end, buffer)
-                end
+                lsp_formatter(client, buf)
             end
         })
+        glob_formatter()
     end
 }
 

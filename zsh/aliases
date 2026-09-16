@@ -9,9 +9,9 @@ alias c='clear && tmux clear-history 2>/dev/null'
 alias path='echo $PATH | tr : "\n"'
 alias ip='ipconfig getifaddr en0'
 
-alias md='glow -altw 120'
+alias md='glow -alpw 120'
 alias act='eval $(py-act)'
-alias icat='kitty icat'
+alias icat='chafa'
 
 alias src='source ~/.zshrc'
 alias tsrc='tmux source ~/.config/tmux/tmux.conf'
