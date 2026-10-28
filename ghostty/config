@@ -1,7 +1,7 @@
 # font-family = FiraCode Nerd Font Mono
 font-family = Zed Plex Mono
 font-feature = -calt
-font-size = 13
+font-size = 14
 
 # fullscreen = true
 title = ghostty
@@ -18,7 +18,7 @@ window-padding-balance = true
 window-padding-color = extend
 window-padding-y = 0
 
-macos-titlebar-proxy-icon = hidden
+# macos-titlebar-proxy-icon = hidden
 macos-titlebar-style = hidden
 
 # term = xterm-256color

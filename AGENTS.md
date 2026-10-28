@@ -58,22 +58,20 @@ proactive, not obsessive: don't build abstractions for small pieces of code, but
 mind hypothetical but likely future needs. In general, avoid needless
 duplication in what you're actually writing.
 
-## 7. AGENTS.md / project CLAUDE.md symlink
+## 7. AGENTS.md is the project instructions file
 
-> Only for Claude: skip this rule if you are another agent
+> For Claude: Claude Code reads `AGENTS.md` natively, never create a project
+> `CLAUDE.md` or `claude/CLAUDE.md`.
 
-On the first prompt in a project, if the project root has an `AGENTS.md` but no
-`CLAUDE.md` (neither `./CLAUDE.md` nor `./.claude/CLAUDE.md`):
+The root `AGENTS.md` is the single, native, tracked source of project-level
+instructions for every agent:
 
-1. Create `.claude/` at the project root if missing.
-2. Add `.claude` to `.gitignore` if not already ignored.
-3. Create `.claude/CLAUDE.md` as a symlink to `../AGENTS.md` (relative to
-   `.claude/`, i.e. `ln -s ../AGENTS.md .claude/CLAUDE.md`).
-
-`AGENTS.md` stays the real, tracked file — `.claude/CLAUDE.md` is just a
-regenerable pointer so Claude Code auto-loads it as project memory. If the
-symlink is ever missing (e.g. after a fresh clone, since `.claude/` is
-gitignored), recreate it rather than asking.
+- whenever project instructions need to be written or updated, use `./AGENTS.md`
+  at the project root — create it if missing, never create an agent-specific
+  instruction file (e.g., `CLAUDE.md`);
+- if the project has a old agent-specific instruction file (e.g., `./CLAUDE.md`
+  or `./.claude/CLAUDE.md`) tell me and offer to merge its contents into
+  `AGENTS.md` and delete it.
 
 ## 8. Git hygiene
 
@@ -119,6 +117,8 @@ When creating a commit, always use
 when it's clear; when a change spans multiple areas with no obvious single
 scope, pick the closest/most-affected one rather than omitting scope or listing
 several. Keep the title lowercase and imperative ("add x", not "added x").
+Unless oppositely specified in current project's AGENTS.md, do not insert a
+"Co-Authored-By:" line at the end of the commit message.
 
 ## 12. Markdown writing style
 
@@ -155,3 +155,13 @@ clone/CI/collaborator.
 
 This is about file _contents_, not your own tool calls — Read/Edit/Bash still
 need real absolute paths to operate.
+
+## 14. No background/detached processes, no silent installs
+
+- Never run a background, detached, or nohup'd process (e.g. `command &`,
+  `nohup ...`, `setsid ...`, or a dev server left running past the current
+  task). If something genuinely needs to keep running, ask me first and explain
+  why.
+- Never install anything (via `brew`, `pip`, `npm`, `apt`, etc.) without first
+  telling me which package(s) you need to install and why, and waiting for me to
+  confirm.

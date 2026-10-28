@@ -70,7 +70,6 @@ M = {
         vim.lsp.enable "cssls"          -- CSS: vscode-css-languageserver (npm: vscode-langservers-extracted)
         vim.lsp.enable "vtsls"          -- JS/TS: vtsls (npm: @vtsls/language-server)
         vim.lsp.enable "clangd"         -- C/CPP: clangd (brew: llvm)
-        vim.lsp.enable "omnisharp"      -- C#: omnisharp (.local)
         vim.lsp.enable "ruff"           -- PYTHON: ruff (pipx)
         vim.lsp.enable "pyright"        -- PYTHON: pyright-langserver (npm: pyright)
         vim.lsp.enable "rust_analyzer"  -- RUST: rust-analyzer (rustup)
@@ -78,7 +77,6 @@ M = {
         vim.lsp.enable "sourcekit"      -- SWIFT: sourcekit-lsp (xcrun)
         vim.lsp.enable "sqruff"         -- SQL: sqruff (brew)
         vim.lsp.enable "markdown_oxide" -- MD: markdown-oxide (brew)
-        vim.lsp.enable "glsl_analyzer"  -- GSLS: glsl_analyzer (.local)
 
         vim.api.nvim_create_autocmd("LspAttach", {
             desc = "LSP settings set on attach",

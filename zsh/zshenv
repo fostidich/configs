@@ -3,6 +3,10 @@
 # Local programs
 export PATH="$PATH:$HOME/.local/bin"
 
+# Pyenv
+export PATH="$PATH:$HOME/.pyenv/shims"
+source "$HOME/.pyenv/env.zsh"
+
 # Homebrew
 export HOMEBREW_AUTO_UPDATE_SECS=86400
 export HOMEBREW_NO_ENV_HINTS=1
@@ -11,45 +15,14 @@ eval "$(/opt/homebrew/bin/brew shellenv)"
 # FZF
 export PATH="$PATH:/opt/homebrew/opt/fzf/bin"
 
-# .NET
-export DOTNET_ROOT="/usr/local/share/dotnet"
-export PATH="$PATH:$HOME/.dotnet/tools"
-export PATH="$PATH:$DOTNET_ROOT"
-
 # Cargo
 export PATH="$PATH:$HOME/.cargo/bin"
 
 # Go
 export PATH="$PATH:$HOME/go/bin"
 
-# Java
-export JAVA_HOME="/Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home"
-
-# Vulkan
-export PATH="$PATH:$HOME/.local/VulkanSDK/1.4.304.1/Applications/vkcube.app/Contents/MacOS"
-export VULKAN_SDK="$HOME/.local/VulkanSDK/1.4.304.1/macOS"
-export DYLD_LIBRARY_PATH="$VULKAN_SDK/lib:$DYLD_LIBRARY_PATH"
-export VK_ICD_FILENAMES="$VULKAN_SDK/share/vulkan/icd.d/MoltenVK_icd.json"
-export VK_LAYER_PATH="$VULKAN_SDK/share/vulkan/explicit_layer.d"
-
 # LLVM
 export PATH="$PATH:/opt/homebrew/opt/llvm/bin"
 export LDFLAGS="-L/opt/homebrew/opt/llvm/lib"
 export CPPFLAGS="-I/opt/homebrew/opt/llvm/include"
-
-# Swiftly
-export SWIFTLY_HOME_DIR="$HOME/.swiftly"
-export SWIFTLY_BIN_DIR="$HOME/.swiftly/bin"
-export SWIFTLY_TOOLCHAINS_DIR="$HOME/Library/Developer/Toolchains"
-export PATH="$PATH:$SWIFTLY_BIN_DIR"
-
-# Postgres SQL
-export PATH="$PATH:/opt/homebrew/opt/postgresql@18/bin"
-
-# Pyenv
-export PATH="$PATH:$HOME/.pyenv/shims"
-source "$HOME/.pyenv/env.zsh"
-
-# Maestro
-export PATH="$PATH:$HOME/.maestro/bin"
 

@@ -15,7 +15,6 @@ return {
             "c",
             "cpp",
             "cmake",
-            "java",
             "rust",
             "zig",
             "go",
