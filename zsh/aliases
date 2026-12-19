@@ -4,7 +4,7 @@ alias b='cd ~-'
 alias d='tag la'
 alias l='tag ls'
 alias q='exit'
-alias c='clear && tmux clear-history 2>/dev/null'
+alias c='clear && tmux clear-history 2>/dev/null || true'
 
 alias path='echo $PATH | tr : "\n"'
 alias ip='ipconfig getifaddr en0'

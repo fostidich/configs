@@ -43,7 +43,8 @@ bindkey '^E' edit-command-line # being able to edit it, with C-e.
 # Prompt color customization
 # c=$((RANDOM % 6 + 1))
 # PS1="%K{${c}}%F{#000} %2~ %k%F{${c}}%f "
-PS1='%(?.%K{green}.%K{red}) %k%(?.%F{green}.%F{red})%f '
+# PS1='%(?.%K{green}.%K{red}) %k%(?.%F{green}.%F{red})%f '
+PS1='%(?.%F{green}.%F{red})⬤ %f '
 
 # Avoid venv in prompt with python activate
 export VIRTUAL_ENV_DISABLE_PROMPT=1
