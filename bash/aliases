@@ -3,6 +3,7 @@
 alias b='cd ~-'
 alias q='exit'
 alias c='clear'
+alias grep='grep --color=auto'
 
 alias l='eza -1lF --sort=extension --group-directories-first --no-permissions --no-user --no-time'
 alias d='eza -1AlF --sort=extension --group-directories-first --no-permissions --no-user --no-time'

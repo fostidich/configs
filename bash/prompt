@@ -7,6 +7,9 @@ set -o emacs
 shopt -s nullglob             # Non-matching globs return empty, not error
 shopt -s interactive_comments # Allow comments on interactive command line
 HISTCONTROL=ignorespace       # Commands starting with space not added to history
+HISTSIZE=10000                # History kept in memory (bash default: 500)
+HISTFILESIZE=20000            # History kept in ~/.bash_history
+shopt -s histappend           # Append to history file, don't overwrite it
 
 # When tabbing, expand case insensitive (no substring matching in readline)
 bind 'set completion-ignore-case on'

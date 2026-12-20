@@ -3,6 +3,9 @@
 # Local programs
 export PATH="$PATH:$HOME/.local/bin"
 
+# Neovim (official tarball install)
+export PATH="$PATH:/opt/nvim-linux-x86_64/bin"
+
 # Pyenv (shell function and completions are set in bashrc)
 export PATH="$PATH:$HOME/.pyenv/shims"
 
