@@ -3,8 +3,8 @@
 # Only for interactive shells
 [[ $- != *i* ]] && return
 
-alias dotenv='source ~/.config/bash/dotenv'
-alias nav='source ~/.config/bash/nav'
+source "$HOME/.config/scripts/dotenv"
+source "$HOME/.config/scripts/nav"
 
 source "$HOME/.config/bash/prompt"
 source "$HOME/.config/bash/aliases"

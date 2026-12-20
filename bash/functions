@@ -7,7 +7,6 @@ command_not_found_handle() {
 
 # Fuzzy traverse folders
 preexec() {
-    rm .DS_Store 2>/dev/null || true
     local cmdline=$1 # get user's command
 
     [[ "$cmdline" == *$'\n'* ]] && return           # skip if 2+ lines
@@ -22,18 +21,10 @@ preexec() {
     type -- "$prog" > /dev/null 2>&1 || nav "${words[@]}"
 }
 
-chpwd() {
-    rm .DS_Store 2>/dev/null || true
-}
-
-# Emulate zsh's preexec/chpwd hooks: the DEBUG trap fires before every simple
+# Emulate zsh's preexec hook: the DEBUG trap fires before every simple
 # command, so only the first one after a prompt counts as the user's command
 __hook_prompt() {
-    if [[ "$PWD" != "$__hook_pwd" ]]; then
-        __hook_pwd=$PWD
-        chpwd
-    fi
-    __hook_ready=1 # must stay last: arms the DEBUG trap for the next command
+    __hook_ready=1 # arms the DEBUG trap for the next command
 }
 __hook_debug() {
     [[ -n "$__hook_ready" ]] || return 0      # not the first command after a prompt
@@ -71,14 +62,6 @@ edit-command-line() {
     READLINE_LINE=$(< "$tmpfile")
     READLINE_POINT=${#READLINE_LINE}
     rm "$tmpfile"
-}
-
-# Cd in recursive fuzzy find
-ss() {
-    local dir="."
-    [[ $# != 0 ]] && dir="$(nav -- "$@")"
-    cd "$(find "$dir" -type d -not -path '*/.*' 2>/dev/null |
-          fzf --preview 'echo -e "\033[1;31m{}\033[0m\n"; tag la {}')"
 }
 
 # Open config folder
@@ -137,6 +120,15 @@ h() {
 }
 
 storage() {
-    df -h / | cut -w -f2-5
+    df -h --output=size,used,avail,pcent /
+}
+
+# Bare `ip` prints the local IP; with args it is still iproute2's `ip`
+ip() {
+    if [[ $# == 0 ]]; then
+        hostname -I | cut -d' ' -f1
+    else
+        command ip "$@"
+    fi
 }
 

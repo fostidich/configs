@@ -15,11 +15,9 @@ shopt -s histappend           # Append to history file, don't overwrite it
 bind 'set completion-ignore-case on'
 bind 'set show-all-if-ambiguous on'
 
-# Enable bash-completion if installed (brew install bash-completion@2)
-for f in /opt/homebrew/etc/profile.d/bash_completion.sh \
-         /usr/share/bash-completion/bash_completion; do
-    [[ -r "$f" ]] && source "$f" && break
-done
+# Enable bash-completion if installed
+[[ -r /usr/share/bash-completion/bash_completion ]] &&
+    source /usr/share/bash-completion/bash_completion
 
 # Include custom completions
 for f in ~/.bash/completions/*; do

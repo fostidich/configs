@@ -1,7 +1,7 @@
 #!/usr/bin/env zsh
 
-alias dotenv='source ~/.config/zsh/dotenv'
-alias nav='source ~/.config/zsh/nav'
+source "$HOME/.config/scripts/dotenv"
+source "$HOME/.config/scripts/nav"
 
 source "$HOME/.config/zsh/prompt"
 source "$HOME/.config/zsh/aliases"

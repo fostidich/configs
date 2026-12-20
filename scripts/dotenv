@@ -1,0 +1,127 @@
+# Defines `dotenv`: manage secrets kept encrypted in ~/.env, one file per env
+# var. Shared by zsh and bash: source it from the shell's rc file.
+
+# Copy stdin to the system clipboard (macOS, Wayland or X11)
+__dotenv_clip() {
+    if command -v pbcopy > /dev/null; then
+        pbcopy
+    elif command -v wl-copy > /dev/null; then
+        wl-copy
+    elif command -v xclip > /dev/null; then
+        xclip -selection clipboard
+    else
+        echo "No clipboard tool found (pbcopy, wl-copy or xclip)" >&2
+        return 1
+    fi
+}
+
+dotenv() {
+    local key file content
+
+    case "${1:-status}" in
+
+    # Print status
+    status)
+        if [[ -z "$DOTENV_SET" ]]; then
+            echo "dotenv is down"
+        else
+            echo "dotenv is up"
+        fi
+        ;;
+
+    # Help panel
+    help)
+        cat <<EOF
+
+  dotenv [status]             Print status
+  dotenv help                 Print help panel
+  dotenv up                   Load secrets env vars
+  dotenv down                 Unload secrets env vars
+  dotenv enc <var> <file>     Encrypt file content under given var
+  dotenv ls                   List stored secrets
+  dotenv clip <var>           Copy secret in clipboard
+
+EOF
+        ;;
+
+    # Decrypt, set variables
+    up)
+        printf 'Decryption key: '
+        read -rs key
+        echo
+        for file in ~/.env/*; do
+            [[ -f "$file" ]] || continue
+            # Plain assignment (not `local x=...`) keeps openssl's exit status
+            if ! content=$(openssl enc \
+                -aes-256-cbc      \
+                -d                \
+                -in "$file"       \
+                -pass pass:"$key" \
+                -pbkdf2           \
+                -iter 10000       \
+            2>/dev/null); then
+                echo "Wrong key!"
+                return 1
+            fi
+            export "${file##*/}=$content"
+        done
+        export DOTENV_SET=1
+        echo "~/.env variables set"
+        ;;
+
+    # Unset variables
+    down)
+        for file in ~/.env/*; do
+            [[ -f "$file" ]] && unset "${file##*/}"
+        done
+        unset DOTENV_SET
+        echo "~/.env variables unset"
+        ;;
+
+    # Encrypt
+    enc)
+        if [[ -z "$2" || ! -f "$3" ]]; then
+            echo "Usage: dotenv enc <var> <file>"
+            return 1
+        fi
+        printf 'Encryption key: '
+        read -rs key
+        echo
+        openssl enc           \
+            -aes-256-cbc      \
+            -in "$3"          \
+            -pass pass:"$key" \
+            -pbkdf2           \
+            -iter 10000       \
+            -out ~/.env/"$2" &&
+        echo "$2 updated"
+        ;;
+
+    # List stored secrets
+    ls)
+        ls ~/.env
+        ;;
+
+    # Copy in clipboard (loading secrets just for this, if they are down)
+    clip)
+        if [[ -z "$2" ]]; then
+            echo "Usage: dotenv clip <var>"
+            return 1
+        fi
+        if [[ -z "$DOTENV_SET" ]]; then
+            dotenv up || return 1
+            dotenv clip "$2"
+            dotenv down
+        else
+            printf '%s' "$(printenv -- "$2")" | __dotenv_clip &&
+            echo "\$$2 copied to clipboard"
+        fi
+        ;;
+
+    # Unknown command
+    *)
+        echo "Unknown command"
+        return 1
+        ;;
+    esac
+}

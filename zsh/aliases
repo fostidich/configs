@@ -18,7 +18,6 @@ alias icat='chafa'
 alias src='source ~/.zshrc'
 alias tsrc='tmux source ~/.config/tmux/tmux.conf'
 
-alias gconf='open-config ghostty'
 alias vconf='open-config nvim'
 alias tconf='open-config tmux'
 alias zconf='open-config zsh'

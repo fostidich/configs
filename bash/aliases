@@ -10,7 +10,6 @@ alias d='eza -1AlF --sort=extension --group-directories-first --no-permissions -
 alias ll='eza -1AlF --sort=extension --group-directories-first --octal-permissions --no-permissions --time-style=long-iso'
 
 alias path='echo $PATH | tr : "\n"'
-alias ip='ipconfig getifaddr en0'
 
 alias md='glow -alpw 120'
 alias act='eval $(py-act)'

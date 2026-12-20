@@ -9,24 +9,11 @@ export PATH="$PATH:/opt/nvim-linux-x86_64/bin"
 # Pyenv (shell function and completions are set in bashrc)
 export PATH="$PATH:$HOME/.pyenv/shims"
 
-# Homebrew
-export HOMEBREW_AUTO_UPDATE_SECS=86400
-export HOMEBREW_NO_ENV_HINTS=1
-[ -x /opt/homebrew/bin/brew ] && eval "$(/opt/homebrew/bin/brew shellenv sh)"
-
-# FZF
-export PATH="$PATH:/opt/homebrew/opt/fzf/bin"
-
 # Cargo
 export PATH="$PATH:$HOME/.cargo/bin"
 
 # Go
 export PATH="$PATH:$HOME/go/bin"
-
-# LLVM
-export PATH="$PATH:/opt/homebrew/opt/llvm/bin"
-export LDFLAGS="-L/opt/homebrew/opt/llvm/lib"
-export CPPFLAGS="-I/opt/homebrew/opt/llvm/include"
 
 # A bash login shell reads only this file, so load the interactive setup too
 [ -n "$BASH_VERSION" ] && [ -f "$HOME/.bashrc" ] && . "$HOME/.bashrc"
