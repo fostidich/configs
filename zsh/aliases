@@ -1,10 +1,12 @@
-#!/bin/zsh
+#!/usr/bin/env zsh
 
 alias b='cd ~-'
-alias d='tag la'
-alias l='tag ls'
+alias l='eza -1lF --sort=extension --group-directories-first --no-permissions --no-user --no-time'
+alias d='eza -1AlF --sort=extension --group-directories-first --no-permissions --no-user --no-time'
+alias ll='eza -1AlF --sort=extension --group-directories-first --octal-permissions --no-permissions --time-style=long-iso'
+
 alias q='exit'
-alias c='clear && tmux clear-history 2>/dev/null || true'
+alias c='clear'
 
 alias path='echo $PATH | tr : "\n"'
 alias ip='ipconfig getifaddr en0'

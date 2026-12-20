@@ -1,4 +1,4 @@
-#!/bin/zsh
+#!/usr/bin/env zsh
 
 alias dotenv='source ~/.config/zsh/dotenv'
 alias nav='source ~/.config/zsh/nav'

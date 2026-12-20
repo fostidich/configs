@@ -1,4 +1,4 @@
-#!/bin/zsh
+#!/usr/bin/env zsh
 
 # Emacs mode
 bindkey -e
@@ -35,10 +35,8 @@ source ~/.zsh/fzf-tab/fzf-tab.zsh
 export EDITOR=nvim
 
 # Add and bind widgets
-zle -N edit-tmux-pane          # Open the history of the tmux pane inside a
-bindkey '^V' edit-tmux-pane    # nvim buffer, with C-v.
 zle -N edit-command-line       # Open the current command line in a nvim buffer
-bindkey '^E' edit-command-line # being able to edit it, with C-e.
+bindkey '^G' edit-command-line # being able to edit it, with C-e.
 
 # Prompt color customization
 # c=$((RANDOM % 6 + 1))

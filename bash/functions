@@ -1,0 +1,142 @@
+#!/usr/bin/env bash
+
+# Clear command not found output
+command_not_found_handle() {
+    echo "$PWD"
+}
+
+# Fuzzy traverse folders
+preexec() {
+    rm .DS_Store 2>/dev/null || true
+    local cmdline=$1 # get user's command
+
+    [[ "$cmdline" == *$'\n'* ]] && return           # skip if 2+ lines
+    [[ "$cmdline" == *[^[:alnum:]\ .]* ]] && return # skip if there's a symbol
+
+    local words
+    read -ra words <<< "$cmdline"    # get command program and args
+    (( ${#words[@]} > 0 )) || return # skip empty lines
+    local prog=${words[0]}           # get program name
+
+    # If program doesn't exist, use navigation script
+    type -- "$prog" > /dev/null 2>&1 || nav "${words[@]}"
+}
+
+chpwd() {
+    rm .DS_Store 2>/dev/null || true
+}
+
+# Emulate zsh's preexec/chpwd hooks: the DEBUG trap fires before every simple
+# command, so only the first one after a prompt counts as the user's command
+__hook_prompt() {
+    if [[ "$PWD" != "$__hook_pwd" ]]; then
+        __hook_pwd=$PWD
+        chpwd
+    fi
+    __hook_ready=1 # must stay last: arms the DEBUG trap for the next command
+}
+__hook_debug() {
+    [[ -n "$__hook_ready" ]] || return 0      # not the first command after a prompt
+    [[ -z "$COMP_LINE" ]] || return 0         # tab completion running
+    [[ -z "${READLINE_POINT+x}" ]] || return 0 # key binding (bind -x) running
+    __hook_ready=
+    preexec "$BASH_COMMAND"
+}
+PROMPT_COMMAND="${PROMPT_COMMAND:+$PROMPT_COMMAND;}__hook_prompt"
+trap '__hook_debug' DEBUG
+
+# Open nvim based on argv
+v() {
+    if [[ $# == 0 ]]; then
+        nvim .
+    else
+        nvim "$@"
+    fi
+}
+
+# Open tmux buffer in editor
+edit-tmux-pane() {
+    tmux capture-pane -p -S - |
+        tr "" ">" |
+        tail -n +2 |
+        $EDITOR +'normal G{}b$' -R
+}
+
+# Open the current command line in the editor, then put it back in the prompt
+# (bash's own edit-and-execute-command would run it straight away instead)
+edit-command-line() {
+    local tmpfile=$(mktemp -t cmdline.XXXXXX)
+    printf '%s\n' "$READLINE_LINE" > "$tmpfile"
+    $EDITOR "$tmpfile" < /dev/tty
+    READLINE_LINE=$(< "$tmpfile")
+    READLINE_POINT=${#READLINE_LINE}
+    rm "$tmpfile"
+}
+
+# Cd in recursive fuzzy find
+ss() {
+    local dir="."
+    [[ $# != 0 ]] && dir="$(nav -- "$@")"
+    cd "$(find "$dir" -type d -not -path '*/.*' 2>/dev/null |
+          fzf --preview 'echo -e "\033[1;31m{}\033[0m\n"; tag la {}')"
+}
+
+# Open config folder
+open-config() {
+    pushd ~/.config > /dev/null
+    cd "$1"
+    $EDITOR .
+    popd > /dev/null
+}
+
+# Show tree of git added files
+gitree() {
+    (   cd "${1:-.}"
+        git ls-tree -r --name-only HEAD;
+        git diff --cached --name-only --relative
+    ) | sort -u \
+      | tree -a --fromfile
+}
+
+# SSH keys
+ssh-load() {
+    [[ -z "$1" ]] && return 1
+    local tmpfile=$(mktemp -t ssh-key.XXXXXX)
+    printf '%s\n' "$1" > "$tmpfile"
+    chmod 600 "$tmpfile"
+    ssh-add "$tmpfile"
+    rm "$tmpfile"
+}
+
+# Make PDF from TeX
+makepdf() {
+    pdflatex main.tex > /dev/null
+    pdflatex main.tex > /dev/null
+    rm -rf *.aux *.log *.out *.toc *.fls _minted
+}
+
+py-act() {
+    echo "command -v deactivate && deactivate;"
+    echo "for d in .venv venv _venv; do source \$d/bin/activate 2>/dev/null && echo activate && break; done;"
+}
+
+..() {
+    local b=${1:-1}
+    local res=""
+    [[ -n "$1" ]] && echo "0: $(pwd)"
+    [[ 1 -gt $b ]] && return
+    for n in $(seq "$b"); do
+        res="../$res"
+        [[ -n "$1" ]] && echo "$n: $(cd "$res"; pwd)"
+    done
+    cd "$res"
+}
+
+h() {
+    ./"$1"
+}
+
+storage() {
+    df -h / | cut -w -f2-5
+}
+

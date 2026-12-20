@@ -1,0 +1,105 @@
+#!/usr/bin/env bash
+
+__dotenv() {
+    local key env_name content file
+
+    # Print status
+    if [[ $# -eq 0 || "$1" == "status" ]]; then
+        if [[ -z "$DOTENV_SET" ]]; then
+            echo "dotenv is down"
+        else
+            echo "dotenv is up"
+        fi
+
+    # Help panel
+    elif [[ "$1" == "help" ]]; then
+        cat <<EOF
+
+  dotenv [status]             Print status
+  dotenv help                 Print help panel
+  dotenv up                   Load secrets env vars
+  dotenv down                 Unload secrets env vars
+  dotenv enc <var> <file>     Encrypt file content under given var
+  dotenv ls                   List stored secrets
+  dotenv clip <var>           Copy secret in clipboard (pbcopy needed)
+  dotenv init                 Call when loading shell
+
+EOF
+
+    # Decrypt, set variables
+    elif [[ "$1" == "up" ]]; then
+        read -rsp "Decryption key: " key
+        echo
+        for file in ~/.env/*; do
+            if [[ -f "$file" ]]; then
+                env_name=$(basename "$file")
+                if ! content=$(openssl enc \
+                    -aes-256-cbc      \
+                    -d                \
+                    -in "$file"       \
+                    -pass pass:"$key" \
+                    -pbkdf2           \
+                    -iter 10000       \
+                2>/dev/null); then
+                    echo "Wrong key!"
+                    return 1
+                else
+                    export "$env_name"="$content"
+                fi
+            fi
+        done
+        export DOTENV_SET=1
+        echo "~/.env variables set"
+
+    # Unset variables
+    elif [[ "$1" == "down" ]]; then
+        for file in ~/.env/*; do
+            if [[ -f "$file" ]]; then
+                env_name=$(basename "$file")
+                unset "$env_name"
+            fi
+        done
+        unset DOTENV_SET
+        echo "~/.env variables unset"
+
+    # Encrypt
+    elif [[ "$1" == "enc" ]]; then
+        read -rsp "Encryption key: " key
+        echo
+        openssl enc           \
+            -aes-256-cbc      \
+            -in "$3"          \
+            -pass pass:"$key" \
+            -pbkdf2           \
+            -iter 10000       \
+            -out ~/.env/"$2"
+        echo "$2 updated"
+
+    # List stored secrets
+    elif [[ "$1" == "ls" ]]; then
+        ls ~/.env
+
+    # Copy in clipboard
+    elif [[ "$1" == "clip" ]]; then
+        if [[ -z "$DOTENV_SET" ]]; then
+            __dotenv up || return 1
+            echo "${!2}" | pbcopy
+            echo "\$$2 copied to clipboard"
+            __dotenv down
+        else
+            echo "${!2}" | pbcopy
+            echo "\$$2 copied to clipboard"
+        fi
+
+    # Create alias on shell startup
+    elif [[ "$1" == "init" ]]; then
+        echo "alias dotenv='source ${BASH_SOURCE[0]}'"
+
+    # Unknown command
+    else
+        echo "Unknown command"
+    fi
+}
+
+__dotenv "$@"
+

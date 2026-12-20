@@ -1,14 +1,24 @@
-#!/bin/zsh
+#!/usr/bin/env sh
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-mkdir ~/.config ~/.claude 2>/dev/null
+mkdir -p ~/.config ~/.claude
 
-ln -sfn $SCRIPT_DIR/ghostty ~/.config
-ln -sfn $SCRIPT_DIR/nvim ~/.config
-ln -sfn $SCRIPT_DIR/tmux ~/.config
-ln -sfn $SCRIPT_DIR/zsh ~/.config
-ln -sfn .config/zsh/zshrc ~/.zshrc
-ln -sfn .config/zsh/zshenv ~/.zshenv
-ln -sfn $SCRIPT_DIR/AGENTS.md ~/.claude/CLAUDE.md
-[[ -d ~/.gemini ]] && ln -sfn $SCRIPT_DIR/AGENTS.md ~/.gemini/GEMINI.md
+ln -sfn "$SCRIPT_DIR/AGENTS.md" ~/.claude/CLAUDE.md
+ln -sfn "$SCRIPT_DIR/nvim" ~/.config
+ln -sfn "$SCRIPT_DIR/tmux" ~/.config
 
+case "$SHELL" in
+    *zsh)
+        ln -sfn "$SCRIPT_DIR/zsh" ~/.config
+        ln -sfn .config/zsh/zshrc ~/.zshrc
+        ln -sfn .config/zsh/zshenv ~/.zshenv
+        ;;
+    *bash)
+        ln -sfn "$SCRIPT_DIR/bash" ~/.config
+        ln -sfn .config/bash/bashrc ~/.bashrc
+        ln -sfn .config/bash/profile ~/.profile
+        ;;
+    *)
+        echo "Unsupported shell: $SHELL (no shell config linked)"
+        ;;
+esac
