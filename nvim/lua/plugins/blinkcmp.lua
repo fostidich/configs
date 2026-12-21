@@ -1,7 +1,6 @@
 return {
     "saghen/blink.cmp",
-    dependencies = { "saghen/blink.lib" },
-    build = function() require('blink.cmp').build():wait(60000) end,
+    version = "1.*",
     opts = {
         keymap = {
             ["<C-x>"] = { function(cmp) cmp.show() end },
@@ -23,3 +22,4 @@ return {
         }
     }
 }
+

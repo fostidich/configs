@@ -3,10 +3,11 @@ return {
     version = "*",
     dependencies = { 'nvim-lua/plenary.nvim' },
     config = function()
+        local fd_bin = vim.fn.executable("fd") == 1 and "fd" or "fdfind"
         require("telescope").setup({
             pickers = {
                 find_files = {
-                    find_command = { "fd", "--type", "f", "--hidden", "--exclude", ".git" },
+                    find_command = { fd_bin, "--type", "f", "--hidden", "--exclude", ".git" },
                 },
             },
         })
@@ -33,3 +34,4 @@ return {
         vim.keymap.set("n", "<leader>k", builtin.keymaps, { desc = "List keymaps" })
     end
 }
+

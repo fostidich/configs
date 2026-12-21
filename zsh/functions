@@ -18,7 +18,7 @@ preexec() {
     local prog=${words[1]}        # get program name
 
     # If program doesn't exist, use navigation script
-    which -- "$prog" > /dev/null 2>&1 || nav "${words[@]}"
+    type -- "$prog" > /dev/null 2>&1 || nav "${words[@]}"
 }
 
 chpwd() {
@@ -32,14 +32,6 @@ v() {
     else
         nvim $@
     fi
-}
-
-# Open tmux buffer in editor
-edit-tmux-pane() {
-    tmux capture-pane -p -S - |
-        tr "" ">" |
-        tail -n +2 |
-        $EDITOR +'normal G{}b$' -R
 }
 
 # Cd in recursive fuzzy find

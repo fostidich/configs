@@ -1,5 +1,6 @@
-# Defines `dotenv`: manage secrets kept encrypted in ~/.env, one file per env
-# var. Shared by zsh and bash: source it from the shell's rc file.
+#!/usr/bin/env sh
+# Manages secrets kept encrypted in ~/.env, one file per env var.
+# Source it to use it.
 
 # Copy stdin to the system clipboard (macOS, Wayland or X11)
 __dotenv_clip() {
@@ -51,7 +52,6 @@ EOF
         echo
         for file in ~/.env/*; do
             [[ -f "$file" ]] || continue
-            # Plain assignment (not `local x=...`) keeps openssl's exit status
             if ! content=$(openssl enc \
                 -aes-256-cbc      \
                 -d                \
@@ -125,3 +125,4 @@ EOF
         ;;
     esac
 }
+

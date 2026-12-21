@@ -1,6 +1,6 @@
-# Defines `nav`: fuzzy cd from $HOME, one fuzzy match per path segment (e.g.
-# `nav re con` may land in ~/Repos/configs). `nav -- <args>` only prints the
-# path. Shared by zsh and bash: source it from the shell's rc file.
+#!/usr/bin/env sh
+# Fuzzy cd from $HOME, one fuzzy match per path segment.
+# Source it to use it.
 
 # Print the subfolder of $1 best matching $2
 __nav_best_dir() {
@@ -44,3 +44,4 @@ nav() {
         cd "$result"
     fi
 }
+

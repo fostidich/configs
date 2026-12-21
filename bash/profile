@@ -1,10 +1,10 @@
 #!/usr/bin/env sh
 
-# Local programs
-export PATH="$PATH:$HOME/.local/bin"
-
 # Neovim (official tarball install)
 export PATH="$PATH:/opt/nvim-linux-x86_64/bin"
+
+# Local programs
+export PATH="$PATH:$HOME/.local/bin"
 
 # Pyenv (shell function and completions are set in bashrc)
 export PATH="$PATH:$HOME/.pyenv/shims"
@@ -16,5 +16,5 @@ export PATH="$PATH:$HOME/.cargo/bin"
 export PATH="$PATH:$HOME/go/bin"
 
 # A bash login shell reads only this file, so load the interactive setup too
-[ -n "$BASH_VERSION" ] && [ -f "$HOME/.bashrc" ] && . "$HOME/.bashrc"
+source "$HOME/.bashrc"
 

@@ -9,3 +9,4 @@ source "$HOME/.config/scripts/nav"
 source "$HOME/.config/bash/prompt"
 source "$HOME/.config/bash/aliases"
 source "$HOME/.config/bash/functions"
+

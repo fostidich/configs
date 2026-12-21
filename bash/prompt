@@ -15,10 +15,6 @@ shopt -s histappend           # Append to history file, don't overwrite it
 bind 'set completion-ignore-case on'
 bind 'set show-all-if-ambiguous on'
 
-# Enable bash-completion if installed
-[[ -r /usr/share/bash-completion/bash_completion ]] &&
-    source /usr/share/bash-completion/bash_completion
-
 # Include custom completions
 for f in ~/.bash/completions/*; do
     source "$f"
@@ -31,25 +27,30 @@ eval "$(fzf --bash)"
 # Init zoxide completions
 eval "$(zoxide init bash)"
 
-# Init pyenv shell function and completions (PATH is set in profile)
+# Init pyenv shell function and completions
 command -v pyenv > /dev/null && eval "$(pyenv init - bash)"
+
+# Init nvm shell function and completions
+[[ -d "$HOME/.nvm" ]] && . $HOME/.nvm/nvm.sh && . $HOME/.nvm/bash_completion
 
 # Fix a default editor
 export EDITOR=nvim
 
-# Add and bind widgets
-bind -x '"\C-v": edit-tmux-pane'    # Open the history of the tmux pane inside a
-                                    # nvim buffer, with C-v.
-bind -x '"\C-e": edit-command-line' # Open the current command line in a nvim
-                                    # buffer being able to edit it, with C-e.
+# Open the current command line in nvim
+bind -x '"\C-g": edit-command-line'
+
+# Navigate directories on unknown command
+PS0='${ __preexec_ps0; }'
 
 # Prompt color customization (must run first in PROMPT_COMMAND to read $?)
 __prompt_ps1() {
-    if (( $? == 0 )); then
+    local status=$?
+    if (( status == 0 )); then
         PS1='\[\e[32m\]⬤ \[\e[0m\] '
     else
         PS1='\[\e[31m\]⬤ \[\e[0m\] '
     fi
+    return "$status" # keep $?
 }
 PROMPT_COMMAND="__prompt_ps1${PROMPT_COMMAND:+;$PROMPT_COMMAND}"
 
@@ -57,3 +58,4 @@ PROMPT_COMMAND="__prompt_ps1${PROMPT_COMMAND:+;$PROMPT_COMMAND}"
 export VIRTUAL_ENV_DISABLE_PROMPT=1
 
 # Shell syntax highlighting has no plain bash equivalent (see ble.sh)
+
